@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 
 # 数据库技术基础：角色分工、三级模式与数据独立性
 
