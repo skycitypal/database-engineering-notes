@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 
 # 数据模型基础：三要素、E-R 概念模型与四种基本数据模型
 
