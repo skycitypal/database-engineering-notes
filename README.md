@@ -15,6 +15,7 @@ notes/    每日一篇独立笔记（命名格式：day-NN-简短英文主题.md
 | 天数 | 主题 | 笔记链接 | 状态 |
 | --- | --- | --- | --- |
 | Day 1 | 数据库基本概念、DBMS 功能、三级模式与数据独立性 | [查看笔记](notes/day-01-database-three-level-schema.md) | 已审阅 |
+| Day 2 | 数据模型三要素、E-R 概念模型与四种基本数据模型 | [查看笔记](notes/day-02-data-model-and-er-intro.md) | 已审阅 |
 
 ## 相关实践项目
 
