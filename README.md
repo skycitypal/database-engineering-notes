@@ -24,6 +24,7 @@ syllabus/   学习总路线、分批章节大纲与实时学习进度看板
 | Day 1 | 数据库基本概念、DBMS 功能、三级模式与数据独立性 | [查看笔记](notes/day-01-database-three-level-schema.md) | 已审阅 |
 | Day 2 | 数据模型三要素、E-R 概念模型与四种基本数据模型 | [查看笔记](notes/day-02-data-model-and-er-intro.md) | 已审阅 |
 | Day 3 | 关系模型术语、键的层级（超键/候选键/主键/主属性/外键）与三类完整性约束 | [查看笔记](notes/day-03-relation-keys-and-integrity.md) | 已审阅 |
+| Day 4 | SQL 数据定义与完整性约束：标准 DDL、参照动作与三种删除方式辨析 | [查看笔记](notes/day-04-sql-ddl-and-constraints.md) | 已审阅 |
 
 ## 相关实践项目
 
