@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 
 # SQL 数据定义与完整性约束：标准 DDL、参照动作与三种删除方式辨析
 
@@ -188,7 +188,7 @@ flowchart TD
 
 ## 6. 一套连贯的标准 SQL 示例
 
-下面用同一组 `Student / Course / SC` 贯穿建表、加约束、参照动作推演与约束维护。`SC.Score` 的业务语义为“允许暂未录入（可空），若填写必须在 0～100 之间”；`Course.Credit` 为 `NUMERIC(3,1)` 并要求 `0 < Credit <= 10`。
+下面用同一组 `Student / Course / SC` 贯穿建表、加约束、参照动作推演与约束维护。`SC.Score` 的业务语义为“允许暂未录入（可空），若填写必须在 0～100 之间”；`Course.Credit` 为 `NUMERIC(3,1) NOT NULL` 并要求 `0 < Credit <= 10`。
 
 ### 6.1 建表（先主表、后从表；初始均为空表）
 
@@ -202,7 +202,7 @@ CREATE TABLE Student (
 CREATE TABLE Course (
     CourseID   VARCHAR(10) NOT NULL,
     CourseName VARCHAR(50) NOT NULL,
-    Credit     NUMERIC(3,1) DEFAULT 2.0,
+    Credit     NUMERIC(3,1) NOT NULL DEFAULT 2.0,
     CONSTRAINT pk_course PRIMARY KEY (CourseID),
     CONSTRAINT uk_course_name UNIQUE (CourseName),
     CONSTRAINT chk_course_credit CHECK (Credit > 0 AND Credit <= 10)
@@ -235,7 +235,7 @@ INSERT INTO SC VALUES ('S01', 'C02', 88);
 INSERT INTO SC VALUES ('S02', 'C01', 91);
 ```
 
-上面 7 行插入执行完毕后，三张表初始状态为：`Student` 有 `S01`、`S02`；`Course` 有 `C01`、`C02`；`SC` 有 4 行（`S01-C01` 的 `Score` 为 `NULL`，其余 3 行分数均在 0～100 内）。以下两个动作**各自独立回到上述初始状态执行**：
+上面 7 条插入语句执行完毕后（每条插入 1 行，共插入 7 行），三张表初始状态为：`Student` 有 2 行（`S01`、`S02`）；`Course` 有 2 行（`C01`、`C02`）；`SC` 有 **3 行**：`('S01', 'C01', NULL)`、`('S01', 'C02', 88)`、`('S02', 'C01', 91)`（其中 1 行 `Score` 为 `NULL`，其余 2 行分数 88、91 均在 0～100 内）。以下两个动作**各自独立回到上述初始状态执行**：
 
 | 操作 | 是否成功 | 执行后各表数据 |
 | --- | --- | --- |
@@ -248,11 +248,11 @@ INSERT INTO SC VALUES ('S02', 'C01', 91);
 | --- | --- | --- |
 | `INSERT INTO SC VALUES ('S02', 'C02', NULL);` | **成功**（`Score` 未加 `NOT NULL`，`NULL` 的 `CHECK` 结果为 `UNKNOWN` 放行；主键组合 `('S02', 'C02')` 未出现） | 业务允许成绩未录入 |
 | `INSERT INTO SC VALUES ('S02', 'C02', 105);` | **失败**（`CHECK` 条件 `FALSE`，用户定义完整性拦截） | 成绩超过 100 |
-| `INSERT INTO Course VALUES ('C03', '数据库', 3.0);` | **失败**（`uk_course_name` 的 `UNIQUE` 约束拦截，用户定义完整性） | `'数据库'` 已在 `Course` 中（若插 `Credit = 15` 也会撞 `chk_course_credit`） |
+| `INSERT INTO Course VALUES ('C03', '数据库', 3.0);` | **失败**（`uk_course_name` 的 `UNIQUE` 约束拦截，用户定义完整性） | `'数据库'` 已在 `Course` 中（若改插新名称但 `Credit = 15` 也会撞 `chk_course_credit`） |
 
 ### 6.3 ALTER 维护约束（基于 6.1 空表定义，假设表中已有合法数据）
 
-- 给 `Student` 加邮箱列并加命名唯一约束（标准 SQL；前提：加列后各行的 `Email` 尚未填入重复非空值，如全为 `NULL` 或已填互不相同的邮箱）：
+- 给 `Student` 加邮箱列并加命名唯一约束（标准 SQL；刚执行 `ADD COLUMN` 后老行在该新列上均为 `NULL`，只要不在加 `UNIQUE` 前填入重复非空值，下面两句连续执行即可成功）：
 
   ```sql
   ALTER TABLE Student ADD COLUMN Email VARCHAR(50);
@@ -276,8 +276,8 @@ INSERT INTO SC VALUES ('S02', 'C01', 91);
 以下细节依据 MySQL 官方参考手册行为整理，上机验证时注意区分“标准 SQL 写法”和“MySQL 方言/限制”：
 
 1. **`CHECK` 的版本分水岭**：MySQL **8.0.16 起**才强制检查 `CHECK` 约束；8.0.16 之前的版本解析 `CHECK` 子句但忽略执行。即使 8.0.16+ 强制 `CHECK`，它依然遵循标准语义——只在表达式为 `FALSE` 时拒绝，`NULL` 导致的 `UNKNOWN` 仍会放行，因此必填列仍需 `NOT NULL` 配合。
-2. **列级裸 `REFERENCES` 在 MySQL 8.0 会被忽略（极易踩坑）**：标准 SQL 允许把单列外键简写为 `CourseID VARCHAR(10) REFERENCES Course(CourseID)`，但在 **MySQL 8.0（含 InnoDB）**中，列定义里的内联 `REFERENCES` 会被解析器接受后**直接忽略，不创建外键约束**；MySQL 8.0 必须写成独立的 `FOREIGN KEY (CourseID) REFERENCES Course(CourseID)` 子句才真正建立外键（MySQL 9.7 起才加入对列级内联 `REFERENCES` 的支持）。因此无论标准作答还是上机建表，外键统一写表级 `FOREIGN KEY` 子句最稳妥。
-3. **存储引擎与外键基本限制**：只有 **InnoDB** 等支持外键的引擎真正强制外键（MyISAM 解析但忽略外键声明）；InnoDB 要求外键列与被参照列类型兼容并为被参照列建立索引。被参照列按标准应为 `PRIMARY KEY` 或 `UNIQUE` 非空候选键（InnoDB 历史上允许引用非唯一索引属于扩展行为，不建议依赖）。
+2. **列级裸 `REFERENCES` 在 MySQL 8.0 会被忽略（极易踩坑）**：标准 SQL 允许把单列外键简写为 `CourseID VARCHAR(10) REFERENCES Course(CourseID)`，但在 **MySQL 8.0（含 InnoDB）**中，列定义里的内联 `REFERENCES` 会被解析器接受后**直接忽略，不创建外键约束**（写在其后的 `ON DELETE`/`ON UPDATE` 也一并忽略）；MySQL 8.0 必须写成独立的 `FOREIGN KEY (CourseID) REFERENCES Course(CourseID)` 子句才真正建立外键（据 MySQL 官方《What Is New in MySQL 9.0》，自 **MySQL 9.0** 起才改为支持并强制内联外键 `REFERENCES` 声明）。因此无论标准作答还是跨版本上机建表，外键统一写表级 `FOREIGN KEY` 子句最稳妥。
+3. **存储引擎与外键基本限制**：只有 **InnoDB** 等支持外键的引擎真正强制外键（MyISAM 解析但忽略外键声明）。InnoDB 要求外键列与被参照列类型兼容（定长数值类型的精度、标度与正负号属性一致；字符串长度可不同但字符集与排序规则须一致），且外键列与被参照列上都需有合适索引以加速检查（从表外键列若没有合适索引会自动创建）。被参照列按标准应为 `PRIMARY KEY` 或 `UNIQUE` 非空候选键（部分 MySQL/InnoDB 版本允许引用非唯一索引属于标准之外的扩展且已被标记弃用，不建议依赖）。
 4. **`SET DEFAULT` 不受 InnoDB 支持**：MySQL 解析器识别 `SET DEFAULT` 关键字，但 InnoDB 会**拒绝**创建含 `ON DELETE SET DEFAULT` 或 `ON UPDATE SET DEFAULT` 的外键表定义；上机只需实测默认拒绝、`CASCADE`、`SET NULL` 三种动作。
 5. **自参照级联在 MySQL 中的具体规则**：InnoDB **支持**自参照 `ON DELETE CASCADE` 和自参照 `ON DELETE SET NULL`（级联嵌套深度上限 15 层）；但因防无限循环机制，**不支持**自参照 `ON UPDATE CASCADE` 和自参照 `ON UPDATE SET NULL`（递归改回同一张表时按 `RESTRICT` 处理）。
 6. **`ALTER TABLE` 与 `DROP` 方言差异**：
