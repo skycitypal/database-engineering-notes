@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 # SQL 单表查询与 NULL 三值逻辑：从 CHECK 到 WHERE 的条件过滤本质
 
 单表查询的真正难点不在 `select ... from ...` 骨架，而在“条件表达式到底把哪些行判成了真”。一旦表里存在 `NULL`（未知值），SQL 的条件结果就从二值（`TRUE` / `FALSE`）扩展为**三值逻辑**（`TRUE` / `FALSE` / `UNKNOWN`）。理解三值逻辑最关键的一把钥匙，是看清同一个条件放在 `CHECK` 约束里和放在 `WHERE` 子句里时，对 `UNKNOWN` 的处理恰好相反。
@@ -116,7 +116,7 @@ insert into SC (StudentID, CourseID, Score) values
 | 更新行 | `update Student set Major = '数据科学', Age = 21 where StudentID = 'S01';` | 多列赋值共用**一个** `set`，赋值表达式之间用**逗号**分隔；**漏写 `where` 会把全表每一行都更新**（包括把原来的 `NULL` 覆盖掉） |
 | 删除行 | `delete from SC where StudentID = 'S03' and CourseID = 'C01';` | 只删满足条件的行，表骨架保留；漏写 `where` 删除全部行；在事务内未提交前可用 `rollback` 撤销；主表被从表引用的行受外键与参照动作保护 |
 
-对比 Day 级易混点：`delete` 删行留表且事务内可回滚；`truncate` 清空表数据并重置自增起始值（如从 101 起自增的列，`truncate` 后重新从 101 开始）且通常隐式提交；`drop table` 直接删除表定义、约束定义与数据。以上三句 `insert` / `update` / `delete` 示例若各自独立在初始表执行，`delete` 会删掉 `(S03, C01, 100)` 这一行，使 `SC` 剩 6 行。
+顺带对比三种删除操作：`delete` 删行留表且事务内可回滚；`truncate` 清空表数据并重置自增起始值（如从 101 起自增的列，`truncate` 后重新从 101 开始），在 MySQL 中执行会隐式提交；`drop table` 直接删除表定义、约束定义与数据。以上三句 `insert` / `update` / `delete` 示例若各自独立在初始表执行，`delete` 会删掉 `(S03, C01, 100)` 这一行，使 `SC` 剩 6 行。
 
 ## 3. SELECT 骨架：书写顺序、逻辑处理顺序与列别名
 
