@@ -26,6 +26,7 @@ syllabus/   学习总路线、分批章节大纲与实时学习进度看板
 | Day 3 | 关系模型术语、键的层级（超键/候选键/主键/主属性/外键）与三类完整性约束 | [查看笔记](notes/day-03-relation-keys-and-integrity.md) | 已审阅 |
 | Day 4 | SQL 数据定义与完整性约束：标准 DDL、参照动作与三种删除方式辨析 | [查看笔记](notes/day-04-sql-ddl-and-constraints.md) | 已审阅 |
 | Day 5 | SQL 单表查询与 NULL 三值逻辑：从 CHECK 到 WHERE 的条件过滤本质 | [查看笔记](notes/day-05-single-table-query-and-null-logic.md) | 已审阅 |
+| Day 6 | 多表内连接与连接条件：笛卡尔积配对、N-1 条件与 NULL 匹配边界 | [查看笔记](notes/day-06-inner-join-and-join-conditions.md) | 已审阅 |
 
 ## 相关实践项目
 
