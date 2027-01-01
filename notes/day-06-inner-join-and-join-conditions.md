@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 # 内连接与连接条件：从笛卡尔积到精确多表匹配
 
 在关系数据库中，业务事实通常拆放在不同表里：学生信息在 `Student`，选课与分数在 `SC`，课程名称与学分在 `Course`。要回答“哪个学生选了哪门课、得了多少分”，单表查询无法完成，必须按业务含义把不同表中互相对应的行配成对。内连接（`inner join`）就是只保留满足连接条件的配对、不保留任何落单外侧行的查询方式。
