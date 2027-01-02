@@ -1,4 +1,4 @@
-<!-- review_status: pending; reviewer: master-session -->
+<!-- review_status: reviewed; reviewer: master-session -->
 
 # 自连接与角色别名：一张表里的上下级关系与连接自查
 
